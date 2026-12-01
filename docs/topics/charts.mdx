@@ -1049,17 +1049,25 @@ Unlike most objects in Kubernetes, CRDs are installed globally. For that reason,
 Helm takes a very cautious approach in managing CRDs. CRDs are subject to the
 following limitations:
 
-- CRDs are never reinstalled. If Helm determines that the CRDs in the `crds/`
-  directory are already present (regardless of version), Helm will not attempt
-  to install or upgrade.
-- CRDs are never installed on upgrade or rollback. Helm will only create CRDs on
-  installation operations.
-- CRDs are never deleted. Deleting a CRD automatically deletes all of the CRD's
-  contents across all namespaces in the cluster. Consequently, Helm will not
-  delete CRDs.
+- CRDs in the `crds/` directory are never reinstalled. If Helm determines that
+  they are already present (regardless of version), Helm will not attempt to
+  install or upgrade.
+- CRDs in the `crds/` directory are never installed on upgrade or rollback. Helm
+  will only create these CRDs on installation operations.
+- CRDs in the `crds/` directory are never deleted. Deleting a CRD automatically
+  deletes all of the CRD's contents across all namespaces in the cluster.
+  Consequently, Helm will not delete CRDs from the `crds/` directory.
 
-Operators who want to upgrade or delete CRDs are encouraged to do this manually
-and with great care.
+CRDs rendered from the `templates/` directory, including a `templates/crds/`
+subdirectory, are ordinary release resources. Helm deletes these CRDs when the
+release is uninstalled or when they are removed during an upgrade or rollback,
+unless they have the `helm.sh/resource-policy: keep` annotation. Deleting a CRD
+also deletes all custom resources of that type, so this can be destructive. See
+[Tell Helm Not To Uninstall a Resource](/howto/charts_tips_and_tricks.md#tell-helm-not-to-uninstall-a-resource)
+for guidance on keeping resources.
+
+Operators who want to upgrade or delete CRDs in the `crds/` directory are
+encouraged to do this manually and with great care.
 
 ## Using Helm to Manage Charts
 

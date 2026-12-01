@@ -36,13 +36,21 @@ be installed by default when running a `helm install` for the chart. If the CRD
 already exists, it will be skipped with a warning. If you wish to skip the CRD
 installation step, you can pass the `--skip-crds` flag.
 
+CRDs rendered from the `templates/` directory, including a `templates/crds/`
+subdirectory, are ordinary release resources. Helm deletes these CRDs when the
+release is uninstalled or when they are removed during an upgrade or rollback,
+unless they have the `helm.sh/resource-policy: keep` annotation. Deleting a
+CRD also deletes all custom resources of that type, so this can be destructive.
+See [Tell Helm Not To Uninstall a Resource](/howto/charts_tips_and_tricks.md#tell-helm-not-to-uninstall-a-resource)
+for guidance on keeping resources.
+
 #### Some caveats (and explanations)
 
-There is no support at this time for upgrading or deleting CRDs using Helm. This
-was an explicit decision after much community discussion due to the danger for
-unintentional data loss. Furthermore, there is currently no community consensus
-around how to handle CRDs and their lifecycle. As this evolves, Helm will add
-support for those use cases.
+For CRDs stored in the `crds/` directory, there is no support at this time for
+upgrading or deleting them using Helm. This was an explicit decision after much
+community discussion due to the danger for unintentional data loss. Furthermore,
+there is currently no community consensus around how to handle CRDs and their
+lifecycle. As this evolves, Helm will add support for those use cases.
 
 The `--dry-run` flag of `helm install` and `helm upgrade` is not currently
 supported for CRDs. The purpose of "Dry Run" is to validate that the output of
